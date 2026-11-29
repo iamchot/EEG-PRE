@@ -799,8 +799,20 @@
                       : "Processing video..."
                   }}
                 } @else {
-                  <svg class="dataset-inline-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                    <path d="M12 15V3m0 0 4.5 4.5M12 3 7.5 7.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <svg
+                    class="dataset-inline-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path
+                      d="M12 15V3m0 0 4.5 4.5M12 3 7.5 7.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
                   </svg>
                   {{
                     lang.currentLang() === "th"
@@ -823,8 +835,19 @@
           @if (availableMediaFiles().length > 0) {
             <div class="library-select-card">
               <span class="library-select-label"
-                ><svg class="dataset-inline-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                  <path d="M3.5 6.5A2.5 2.5 0 0 1 6 4h4l2 2h6.5A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-10Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                ><svg
+                  class="dataset-inline-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M3.5 6.5A2.5 2.5 0 0 1 6 4h4l2 2h6.5A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-10Z"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linejoin="round"
+                  />
                 </svg>
                 {{
                   lang.currentLang() === "th"
@@ -873,9 +896,26 @@
                       : "Checking..."
                   }}
                 } @else {
-                  <svg class="dataset-inline-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                    <circle cx="10.8" cy="10.8" r="6.3" stroke="currentColor" stroke-width="1.8"/>
-                    <path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  <svg
+                    class="dataset-inline-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <circle
+                      cx="10.8"
+                      cy="10.8"
+                      r="6.3"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                    <path
+                      d="m16 16 4.5 4.5"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                    />
                   </svg>
                   {{
                     lang.currentLang() === "th"
@@ -912,13 +952,34 @@
             placeholder="ระบบคำนวณ Checksum 64 ตัวอักษรอัตโนมัติ"
           />
           <small class="field-hint">
-            <svg class="field-hint-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-              <rect x="5.5" y="10" width="13" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/>
-              <path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <svg
+              class="field-hint-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect
+                x="5.5"
+                y="10"
+                width="13"
+                height="10"
+                rx="2"
+                stroke="currentColor"
+                stroke-width="1.8"
+              />
+              <path
+                d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
             </svg>
-            {{ lang.currentLang() === "th"
-              ? "ล็อกการแก้ไข: คำนวณจริงจากไฟล์โดยตรงเพื่อความถูกต้องของข้อมูล"
-              : "Locked: Calculated directly from file for data integrity" }}
+            {{
+              lang.currentLang() === "th"
+                ? "ล็อกการแก้ไข: คำนวณจริงจากไฟล์โดยตรงเพื่อความถูกต้องของข้อมูล"
+                : "Locked: Calculated directly from file for data integrity"
+            }}
           </small>
         </label>
         <label>
@@ -935,13 +996,33 @@
             [(ngModel)]="stimulus.duration_seconds"
           />
           <small class="field-hint">
-            <svg class="field-hint-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-              <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/>
-              <path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <svg
+              class="field-hint-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="8.5"
+                stroke="currentColor"
+                stroke-width="1.8"
+              />
+              <path
+                d="M12 7v5l3.5 2"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </svg>
-            {{ lang.currentLang() === "th"
-              ? "ล็อกการแก้ไข: อ่านค่าจาก Metadata ของคลิปจริง (ต้องอยู่ระหว่าง 40–60 วินาที)"
-              : "Locked: Probed from video metadata (must be 40-60s)" }}
+            {{
+              lang.currentLang() === "th"
+                ? "ล็อกการแก้ไข: อ่านค่าจาก Metadata ของคลิปจริง (ต้องอยู่ระหว่าง 40–60 วินาที)"
+                : "Locked: Probed from video metadata (must be 40-60s)"
+            }}
           </small>
         </label>
         <label
@@ -1420,7 +1501,7 @@
               <h3>
                 {{
                   lang.currentLang() === "th"
-                    ? "เมทริกซ์ความสับสน (Confusion Matrix)"
+                    ? "เมทริกซ์ความสับสน"
                     : "Confusion Matrix"
                 }}
               </h3>
@@ -1468,7 +1549,7 @@
                 <h3>
                   {{
                     lang.currentLang() === "th"
-                      ? "ความสำคัญของฟีเจอร์คลื่นสมอง (Feature Importance)"
+                      ? "ความสำคัญของฟีเจอร์คลื่นสมอง"
                       : "EEG Feature Importance"
                   }}
                 </h3>
