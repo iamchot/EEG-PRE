@@ -34,9 +34,9 @@
   border-radius: 10px;
   background: linear-gradient(135deg, #7C3AED, #A78BFA);
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.25rem;
   flex-shrink: 0;
 }
+.brand-icon-wrap app-brain-logo { width: 23px; height: 23px; }
 .brand-name {
   font-size: 0.9rem;
   font-weight: 700;
@@ -121,6 +121,30 @@
   flex-shrink: 0;
 }
 .logout-btn:hover { background: rgba(239, 68, 68, 0.15); color: #EF4444; border-color: #EF4444; }
+.logout-btn:focus-visible { outline: 2px solid #C4B5FD; outline-offset: 2px; }
+.logout-icon { width: 17px; height: 17px; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+.logout-dialog {
+  width: min(420px, calc(100vw - 32px));
+  max-width: 100%;
+  padding: 0;
+  color: #F8FAFC;
+  background: #111A30;
+  border: 1px solid rgba(124, 58, 237, 0.45);
+  border-radius: 18px;
+  box-shadow: 0 24px 80px rgba(2, 6, 23, 0.7);
+}
+.logout-dialog::backdrop { background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(4px); }
+.logout-dialog-content { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 30px; text-align: center; }
+.logout-dialog h2 { margin: 2px 0 0; font-size: 1.25rem; font-weight: 750; color: #F8FAFC; }
+.logout-dialog-description { max-width: 34rem; margin: 0; color: #94A3B8; font-size: 0.9rem; line-height: 1.55; text-wrap: balance; }
+.logout-dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 8px; }
+.logout-dialog-button { min-height: 42px; padding: 10px 16px; border-radius: 10px; border: 1px solid #334155; font: inherit; font-size: 0.875rem; font-weight: 650; cursor: pointer; }
+.logout-dialog-cancel { color: #CBD5E1; background: #1E293B; }
+.logout-dialog-cancel:hover { background: #293548; }
+.logout-dialog-confirm { color: #FFFFFF; background: #DC2626; border-color: #EF4444; }
+.logout-dialog-confirm:hover { background: #B91C1C; }
+.logout-dialog-button:focus-visible { outline: 3px solid #C4B5FD; outline-offset: 2px; }
 
 /* Main Shell & Top Header */
 .main-shell {
@@ -226,6 +250,7 @@
     height: 28px;
     border-radius: 8px;
   }
+  .mobile-brand-icon app-brain-logo { width: 17px; height: 17px; }
   .mobile-brand-name {
     font-size: 0.85rem;
     font-weight: 700;
@@ -259,7 +284,6 @@
 }
 
 @media (max-width: 520px) {
-  .lang-full { display: none; }
   .lang-switch-btn {
     padding: 3px 7px;
     gap: 4px;

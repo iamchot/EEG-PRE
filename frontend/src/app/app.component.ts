@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, ElementRef, signal, ViewChild } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AuthService } from './core/services/auth.service';
@@ -8,21 +8,27 @@ import { MuseWebBluetoothService } from './core/services/muse-web-bluetooth.serv
 import { LanguageService } from './core/services/language.service';
 
 import { TranslatePipe } from './core/pipes/translate.pipe';
+import { BrainLogoComponent } from './shared/components/brain-logo/brain-logo.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, BrainLogoComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
 })
 export class AppComponent {
+  @ViewChild('logoutDialog')
+  private logoutDialog?: ElementRef<HTMLDialogElement>;
+
   constructor(
     readonly auth: AuthService,
     readonly muse: MuseDeviceService,
     readonly langService: LanguageService,
     readonly museWebBt: MuseWebBluetoothService,
-  ) {}
+  ) {
+    document.title = 'Dream Comicverse';
+  }
 
   mobileMenuOpen = signal(false);
 
@@ -39,6 +45,22 @@ export class AppComponent {
   }
 
   userInitial = computed(() => (this.auth.currentUser()?.username?.[0] ?? 'U').toUpperCase());
+
+  openLogoutConfirmation(): void {
+    const dialog = this.logoutDialog?.nativeElement;
+    if (dialog && !dialog.open) dialog.showModal();
+  }
+
+  cancelLogout(event?: Event): void {
+    event?.preventDefault();
+    const dialog = this.logoutDialog?.nativeElement;
+    if (dialog?.open) dialog.close();
+  }
+
+  confirmLogout(): void {
+    this.cancelLogout();
+    this.logout();
+  }
 
   logout(): void {
     this.muse.resetState();

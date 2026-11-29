@@ -4,30 +4,38 @@
     <div class="bg-orb bg-orb-2"></div>
   </div>
 
-  <div class="auth-card card animate-fade-in">
+  <div class="auth-card animate-fade-in">
     <div class="auth-header">
-      <div class="auth-logo-text" aria-hidden="true">EEG</div>
-      <h1>สร้างบัญชีใหม่</h1>
-      <p>เริ่มสร้างการ์ตูนจากคลื่นสมองของคุณ</p>
+      <div class="auth-logo-wrap" aria-hidden="true">
+        <app-brain-logo></app-brain-logo>
+      </div>
+      <h1>{{ "auth.register.title" | translate }}</h1>
+      <p>{{ "auth.register.subtitle" | translate }}</p>
     </div>
 
     <form (ngSubmit)="onSubmit()" novalidate>
       <div class="form-group">
-        <label class="form-label" for="reg-username">ชื่อผู้ใช้</label>
-        <input id="reg-username" type="text" class="form-input" [(ngModel)]="username" name="username"
-               placeholder="ชื่อผู้ใช้ (อย่างน้อย 3 ตัวอักษร)" required autocomplete="username"/>
+        <label class="form-label" for="reg-username">{{ "auth.register.username" | translate }}</label>
+        <div class="input-wrap">
+          <input id="reg-username" type="text" class="form-input" [(ngModel)]="username" name="username"
+                 [placeholder]="'auth.register.username_placeholder' | translate" required autocomplete="username"/>
+        </div>
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="reg-email">อีเมล</label>
-        <input id="reg-email" type="email" class="form-input" [(ngModel)]="email" name="email"
-               placeholder="your@email.com" required autocomplete="email"/>
+        <label class="form-label" for="reg-email">{{ "auth.email" | translate }}</label>
+        <div class="input-wrap">
+          <input id="reg-email" type="email" class="form-input" [(ngModel)]="email" name="email"
+                 [placeholder]="'auth.register.email_placeholder' | translate" required autocomplete="email"/>
+        </div>
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="reg-password">รหัสผ่าน</label>
-        <input id="reg-password" type="password" class="form-input" [(ngModel)]="password" name="password"
-               placeholder="อย่างน้อย 8 ตัวอักษร" required autocomplete="new-password"/>
+        <label class="form-label" for="reg-password">{{ "auth.password" | translate }}</label>
+        <div class="input-wrap">
+          <input id="reg-password" type="password" class="form-input" [(ngModel)]="password" name="password"
+                 [placeholder]="'auth.register.password_placeholder' | translate" required autocomplete="new-password"/>
+        </div>
       </div>
 
       @if (error()) {
@@ -38,21 +46,24 @@
 
       @if (success()) {
         <div class="alert alert-success" role="alert">
-          <span aria-hidden="true">✓</span> สมัครสมาชิกสำเร็จ! กำลังพาไปหน้าเข้าสู่ระบบ...
+          <span aria-hidden="true">✓</span> {{ "auth.register.success" | translate }}
         </div>
       }
 
-      <button type="submit" class="btn btn-primary" id="btn-register" style="width:100%" [disabled]="loading()">
+      <button type="submit" class="btn btn-register" id="btn-register" [disabled]="loading()">
         @if (loading()) {
-          <span class="spinner" aria-hidden="true"></span> กำลังสมัคร...
+          <span class="spinner" aria-hidden="true"></span> {{ "auth.register.loading" | translate }}
         } @else {
-          สมัครสมาชิก
+          {{ "auth.register.submit" | translate }}
         }
       </button>
     </form>
 
     <div class="auth-footer">
-      <p>มีบัญชีแล้ว? <a routerLink="/login" id="link-login">เข้าสู่ระบบ</a></p>
+      <p>
+        {{ "auth.register.have_account" | translate }}
+        <a routerLink="/login" id="link-login">{{ "auth.register.sign_in" | translate }}</a>
+      </p>
     </div>
   </div>
 </div>

@@ -6,10 +6,7 @@
     <nav class="sidebar" [class.open]="mobileMenuOpen()" aria-label="Main menu">
       <div class="sidebar-brand">
         <div class="brand-icon-wrap" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 13h3.2l2.3-5.5 3.8 9.5 2.4-4H21" />
-            <path d="M18.5 3.5l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z" fill="white" stroke="none" />
-          </svg>
+          <app-brain-logo></app-brain-logo>
         </div>
         <div class="brand-name">Dream<br />Comicverse</div>
       </div>
@@ -98,12 +95,18 @@
             <div class="user-role">{{ auth.currentUser()?.role }}</div>
           </div>
           <button
+            type="button"
             class="logout-btn"
-            (click)="logout()"
+            (click)="openLogoutConfirmation()"
             [title]="'nav.logout' | translate"
+            [attr.aria-label]="'nav.logout' | translate"
             id="btn-logout"
           >
-            →
+            <svg class="logout-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M10 7 5 12l5 5"></path>
+              <path d="M5 12h11"></path>
+              <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"></path>
+            </svg>
           </button>
         </div>
       </div>
@@ -122,10 +125,7 @@
         </button>
         <div class="mobile-brand">
           <div class="brand-icon-wrap mobile-brand-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 13h3.2l2.3-5.5 3.8 9.5 2.4-4H21" />
-              <path d="M18.5 3.5l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z" fill="white" stroke="none" />
-            </svg>
+            <app-brain-logo></app-brain-logo>
           </div>
           <span class="mobile-brand-name">Dream Comicverse</span>
         </div>
@@ -143,18 +143,42 @@
           <span
             class="lang-pill"
             [class.active]="langService.currentLang() === 'th'"
-            ><span class="lang-full">ภาษาไทย </span>TH</span
+            >TH</span
           >
           <span class="lang-divider">|</span>
           <span
             class="lang-pill"
             [class.active]="langService.currentLang() === 'en'"
-            ><span class="lang-full">English </span>EN</span
+            >EN</span
           >
         </button>
       </header>
       <main class="main-content" id="main-content"><router-outlet /></main>
     </div>
+
+    <dialog
+      #logoutDialog
+      id="logout-confirm-dialog"
+      class="logout-dialog"
+      aria-labelledby="logout-dialog-title"
+      aria-describedby="logout-dialog-description"
+      (cancel)="cancelLogout($event)"
+    >
+      <div class="logout-dialog-content">
+        <h2 id="logout-dialog-title">{{ "nav.logout_confirm_title" | translate }}</h2>
+        <p id="logout-dialog-description" class="logout-dialog-description">
+          {{ "nav.logout_confirm_description" | translate }}
+        </p>
+        <div class="logout-dialog-actions">
+          <button type="button" class="logout-dialog-button logout-dialog-cancel" (click)="cancelLogout()">
+            {{ "nav.logout_cancel" | translate }}
+          </button>
+          <button type="button" class="logout-dialog-button logout-dialog-confirm" (click)="confirmLogout()">
+            {{ "nav.logout_confirm" | translate }}
+          </button>
+        </div>
+      </div>
+    </dialog>
   </div>
 } @else {
   <div class="floating-lang-container">
@@ -171,13 +195,13 @@
       <span
         class="lang-pill"
         [class.active]="langService.currentLang() === 'th'"
-        >ภาษาไทย TH</span
+        >TH</span
       >
       <span class="lang-divider">|</span>
       <span
         class="lang-pill"
         [class.active]="langService.currentLang() === 'en'"
-        >English EN</span
+        >EN</span
       >
     </button>
   </div>

@@ -17,7 +17,59 @@ export const TRANSLATIONS: Dictionary = {
   'nav.create': { th: 'สร้างเรื่องราวคลื่นสมอง', en: 'Create Dream' },
   'nav.history': { th: 'ประวัติเรื่องราว', en: 'Timeline' },
   'nav.logout': { th: 'ออกจากระบบ', en: 'Logout' },
+  'nav.logout_confirm_title': { th: 'ยืนยันการออกจากระบบ', en: 'Sign out?' },
+  'nav.logout_confirm_description': {
+    th: 'คุณจะต้องเข้าสู่ระบบอีกครั้งเพื่อใช้งานต่อ',
+    en: 'You will need to sign in again to continue using Dream Comicverse.',
+  },
+  'nav.logout_cancel': { th: 'ยกเลิก', en: 'Cancel' },
+  'nav.logout_confirm': { th: 'ออกจากระบบ', en: 'Sign out' },
   'muse.status': { th: 'สถานะเครื่อง MUSE', en: 'MUSE STATUS' },
+
+  // Authentication
+  'auth.email': { th: 'อีเมล', en: 'Email Address' },
+  'auth.password': { th: 'รหัสผ่าน', en: 'Password' },
+  'auth.login.email_placeholder': { th: 'you@example.com', en: 'you@example.com' },
+  'auth.login.password_placeholder': { th: 'กรอกรหัสผ่าน', en: 'Enter your password' },
+  'auth.login.submit': { th: 'เข้าสู่ระบบ', en: 'Sign in' },
+  'auth.login.loading': { th: 'กำลังเข้าสู่ระบบ...', en: 'Signing in...' },
+  'auth.login.no_account': { th: 'ยังไม่มีบัญชี?', en: "Don't have an account?" },
+  'auth.login.create_account': { th: 'สมัครสมาชิก', en: 'Create account' },
+  'auth.login.invalid_role': {
+    th: 'บัญชีนี้ไม่มีสิทธิ์เข้าใช้งานระบบ',
+    en: 'This account does not have permission to access the system.',
+  },
+  'auth.login.fallback_error': {
+    th: 'เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบอีเมลและรหัสผ่าน',
+    en: 'Sign-in failed. Please check your email and password.',
+  },
+  'auth.register.title': { th: 'สร้างบัญชีใหม่', en: 'Create your account' },
+  'auth.register.subtitle': {
+    th: 'เริ่มสร้างการ์ตูนจากคลื่นสมองของคุณ',
+    en: 'Start creating comics from your brainwaves',
+  },
+  'auth.register.username': { th: 'ชื่อผู้ใช้', en: 'Username' },
+  'auth.register.username_placeholder': {
+    th: 'ชื่อผู้ใช้ (อย่างน้อย 3 ตัวอักษร)',
+    en: 'Choose a username (at least 3 characters)',
+  },
+  'auth.register.email_placeholder': { th: 'your@email.com', en: 'your@email.com' },
+  'auth.register.password_placeholder': {
+    th: 'อย่างน้อย 8 ตัวอักษร',
+    en: 'At least 8 characters',
+  },
+  'auth.register.submit': { th: 'สมัครสมาชิก', en: 'Create account' },
+  'auth.register.loading': { th: 'กำลังสมัคร...', en: 'Creating account...' },
+  'auth.register.success': {
+    th: 'สมัครสมาชิกสำเร็จ! กำลังพาไปหน้าเข้าสู่ระบบ...',
+    en: 'Account created! Redirecting you to sign in...',
+  },
+  'auth.register.have_account': { th: 'มีบัญชีแล้ว?', en: 'Already have an account?' },
+  'auth.register.sign_in': { th: 'เข้าสู่ระบบ', en: 'Sign in' },
+  'auth.register.fallback_error': {
+    th: 'สมัครสมาชิกไม่สำเร็จ',
+    en: 'Could not create your account.',
+  },
 
   // User Dashboard
   'dashboard.kicker': {
