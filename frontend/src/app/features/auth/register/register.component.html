@@ -18,27 +18,39 @@
         <label class="form-label" for="reg-username">{{ "auth.register.username" | translate }}</label>
         <div class="input-wrap">
           <input id="reg-username" type="text" class="form-input" [(ngModel)]="username" name="username"
-                 [placeholder]="'auth.register.username_placeholder' | translate" required autocomplete="username"/>
+                 [placeholder]="'auth.register.username_placeholder' | translate" required autocomplete="username"
+                 [class.input-invalid]="getFieldError('username')"/>
         </div>
+        @if (getFieldError('username')) {
+          <p class="field-error" role="alert" aria-live="polite">{{ getFieldError('username') }}</p>
+        }
       </div>
 
       <div class="form-group">
         <label class="form-label" for="reg-email">{{ "auth.email" | translate }}</label>
         <div class="input-wrap">
           <input id="reg-email" type="email" class="form-input" [(ngModel)]="email" name="email"
-                 [placeholder]="'auth.register.email_placeholder' | translate" required autocomplete="email"/>
+                 [placeholder]="'auth.register.email_placeholder' | translate" required autocomplete="email"
+                 [class.input-invalid]="getFieldError('email')"/>
         </div>
+        @if (getFieldError('email')) {
+          <p class="field-error" role="alert" aria-live="polite">{{ getFieldError('email') }}</p>
+        }
       </div>
 
       <div class="form-group">
         <label class="form-label" for="reg-password">{{ "auth.password" | translate }}</label>
         <div class="input-wrap">
           <input id="reg-password" type="password" class="form-input" [(ngModel)]="password" name="password"
-                 [placeholder]="'auth.register.password_placeholder' | translate" required autocomplete="new-password"/>
+                 [placeholder]="'auth.register.password_placeholder' | translate" required autocomplete="new-password"
+                 [class.input-invalid]="getFieldError('password')"/>
         </div>
+        @if (getFieldError('password')) {
+          <p class="field-error" role="alert" aria-live="polite">{{ getFieldError('password') }}</p>
+        }
       </div>
 
-      @if (error()) {
+      @if (hasGlobalError()) {
         <div class="alert alert-error" role="alert" aria-live="polite">
           {{ error() }}
         </div>

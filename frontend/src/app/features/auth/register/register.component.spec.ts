@@ -115,4 +115,45 @@ describe('RegisterComponent presentation', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Could not create your account.');
   });
+
+  it('shows inline validation before sending invalid registration data', () => {
+    component.username = '12';
+    component.email = 'reader@example.com';
+    component.password = '123456';
+    component.onSubmit();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('ชื่อผู้ใช้ต้องมีอย่างน้อย 3 ตัวอักษร');
+    expect(auth.register).not.toHaveBeenCalled();
+
+    component.username = 'reader';
+    component.onSubmit();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร');
+  });
+
+  it('shows validation under every empty registration field at the same time', () => {
+    component.onSubmit();
+    fixture.detectChanges();
+
+    const errors = fixture.nativeElement.querySelectorAll('.field-error');
+    expect(errors).toHaveSize(3);
+    expect(errors[0].textContent).toContain('กรุณากรอกชื่อผู้ใช้');
+    expect(errors[1].textContent).toContain('กรุณากรอกอีเมล');
+    expect(errors[2].textContent).toContain('กรุณากรอกรหัสผ่าน');
+  });
+
+  it('renders FastAPI validation details instead of a server connection error', () => {
+    auth.register.and.returnValue(
+      throwError(() => ({ error: { detail: [{ msg: 'Value error, Password must be at least 8 characters' }] } })),
+    );
+    component.username = 'reader';
+    component.email = 'reader@example.com';
+    component.password = 'password';
+    component.onSubmit();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร');
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).not.toContain('เซิร์ฟเวอร์');
+  });
 });

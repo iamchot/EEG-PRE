@@ -24,8 +24,12 @@
             [placeholder]="'auth.login.email_placeholder' | translate"
             required
             autocomplete="email"
+            [class.input-invalid]="getFieldError('email')"
           />
         </div>
+        @if (getFieldError('email')) {
+          <p class="field-error" role="alert" aria-live="polite">{{ getFieldError('email') }}</p>
+        }
       </div>
       <div class="form-group">
         <label class="form-label" for="login-password">{{ "auth.password" | translate }}</label>
@@ -39,10 +43,14 @@
             [placeholder]="'auth.login.password_placeholder' | translate"
             required
             autocomplete="current-password"
+            [class.input-invalid]="getFieldError('password')"
           />
         </div>
+        @if (getFieldError('password')) {
+          <p class="field-error" role="alert" aria-live="polite">{{ getFieldError('password') }}</p>
+        }
       </div>
-      @if (error()) {
+      @if (hasGlobalError()) {
         <div class="alert-error" role="alert" aria-live="polite">
           <span>{{ error() }}</span>
         </div>

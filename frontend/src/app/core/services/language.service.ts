@@ -701,14 +701,44 @@ export function toThaiError(err: unknown, preferredLang?: Language): string {
     msg = err.message;
   } else if (typeof err === 'object' && err !== null) {
     const obj = err as {
-      error?: string | { detail?: string };
+      error?: unknown;
       message?: string;
       statusText?: string;
     };
     if (typeof obj.error === 'string') {
       msg = obj.error;
-    } else if (obj.error?.detail && typeof obj.error.detail === 'string') {
-      msg = obj.error.detail;
+    } else if (Array.isArray(obj.error)) {
+      // FastAPI/Pydantic returns validation errors as an array. Extract the
+      // human-readable `msg` instead of falling back to the misleading HTTP
+      // status text (for example, "Failed to fetch").
+      msg = obj.error
+        .map((item: unknown) => {
+          if (typeof item === 'string') return item;
+          if (!item || typeof item !== 'object') return '';
+          const detail = item as { msg?: unknown; detail?: unknown };
+          if (typeof detail.msg === 'string') return detail.msg;
+          if (typeof detail.detail === 'string') return detail.detail;
+          return '';
+        })
+        .filter(Boolean)
+        .join('; ');
+    } else if (obj.error && typeof obj.error === 'object' && 'detail' in obj.error) {
+      const detail = (obj.error as { detail?: unknown }).detail;
+      if (typeof detail === 'string') {
+        msg = detail;
+      } else if (Array.isArray(detail)) {
+        msg = detail
+          .map((item: unknown) => {
+            if (typeof item === 'string') return item;
+            if (!item || typeof item !== 'object') return '';
+            const validation = item as { msg?: unknown; detail?: unknown };
+            if (typeof validation.msg === 'string') return validation.msg;
+            if (typeof validation.detail === 'string') return validation.detail;
+            return '';
+          })
+          .filter(Boolean)
+          .join('; ');
+      }
     } else if (obj.message) {
       msg = obj.message;
     } else if (obj.statusText) {
@@ -737,6 +767,20 @@ export function toThaiError(err: unknown, preferredLang?: Language): string {
       return 'Invalid email or password. Please try again.';
     if (lower.includes('email already registered'))
       return 'This email is already registered. Please use another email.';
+    if (lower.includes('password must be at least 8') || lower.includes('at least 8 characters'))
+      return 'Password must be at least 8 characters.';
+    if (lower.includes('username must be at least 3') || lower.includes('at least 3 characters'))
+      return 'Username must be at least 3 characters.';
+    if (lower.includes('invalid email format'))
+      return 'Please enter a valid email address.';
+    if (lower.includes('all fields are required'))
+      return 'Please complete all fields.';
+    if (lower.includes('email is required'))
+      return 'Email is required.';
+    if (lower.includes('password is required'))
+      return 'Password is required.';
+    if (lower.includes('username is required'))
+      return 'Username is required.';
     if (
       lower.includes('invalid or expired token') ||
       lower.includes('token expired')
@@ -844,6 +888,20 @@ export function toThaiError(err: unknown, preferredLang?: Language): string {
     return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
   if (lower.includes('email already registered'))
     return 'อีเมลนี้ถูกลงทะเบียนในระบบแล้ว กรุณาใช้อีเมลอื่น';
+  if (lower.includes('password must be at least 8') || lower.includes('at least 8 characters'))
+    return 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร';
+  if (lower.includes('username must be at least 3') || lower.includes('at least 3 characters'))
+    return 'ชื่อผู้ใช้ต้องมีอย่างน้อย 3 ตัวอักษร';
+  if (lower.includes('invalid email format'))
+    return 'กรุณากรอกอีเมลให้ถูกต้อง';
+  if (lower.includes('all fields are required'))
+    return 'กรุณากรอกข้อมูลให้ครบทุกช่อง';
+  if (lower.includes('email is required'))
+    return 'กรุณากรอกอีเมล';
+  if (lower.includes('password is required'))
+    return 'กรุณากรอกรหัสผ่าน';
+  if (lower.includes('username is required'))
+    return 'กรุณากรอกชื่อผู้ใช้';
   if (
     lower.includes('invalid or expired token') ||
     lower.includes('token expired')

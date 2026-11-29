@@ -114,6 +114,8 @@ describe('LoginComponent', () => {
     component.onSubmit();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+    expect(fixture.nativeElement.querySelector('.alert-error')?.textContent).toContain('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+    expect(fixture.nativeElement.querySelectorAll('.field-error')).toHaveSize(0);
 
     language.currentLang.set('en');
     fixture.detectChanges();
@@ -134,6 +136,16 @@ describe('LoginComponent', () => {
     component.onSubmit();
     expect(auth.login).not.toHaveBeenCalled();
     expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('shows validation under both empty login fields at the same time', () => {
+    component.onSubmit();
+    fixture.detectChanges();
+
+    const errors = fixture.nativeElement.querySelectorAll('.field-error');
+    expect(errors).toHaveSize(2);
+    expect(errors[0].textContent).toContain('กรุณากรอกอีเมล');
+    expect(errors[1].textContent).toContain('กรุณากรอกรหัสผ่าน');
   });
 
   it('does nothing while already loading', () => {
