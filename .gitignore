@@ -43,6 +43,9 @@ backend/recordings/
 # ---- Runtime generated comic panels ----
 backend/comfyui_outputs/
 
+# ---- Trained ML model artifacts ----
+backend/ml_models/
+
 # ---- Large video stimulus assets (use Git LFS or host separately) ----
 backend/collection_stimuli/**/*.mp4
 frontend/src/assets/**/*.mp4

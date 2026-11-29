@@ -33,10 +33,11 @@ from app.services.trial_scheduler import has_complete_trial_schedule
 SENSOR_NAMES = ("tp9", "af7", "af8", "tp10")
 GOOD_QUALITY_MINIMUM = 60.0
 STALE_AFTER_SECONDS = 2.0
-STIMULUS_MIN_SECONDS = 45.0
+STIMULUS_MIN_SECONDS = 40.0
 STIMULUS_MAX_SECONDS = 60.0
-# POST_RATING_REST_MIN_SECONDS = 0
-POST_RATING_REST_MIN_SECONDS = 10.0
+STIMULUS_FINISH_EARLY_TOLERANCE_SECONDS = 0.5
+POST_RATING_REST_MIN_SECONDS = 0
+# POST_RATING_REST_MIN_SECONDS = 10.0
 POST_RATING_REST_MAX_SECONDS = 30.0
 
 
@@ -470,7 +471,7 @@ class CollectionStateMachine:
         self._require(
             stimulus is not None
             and STIMULUS_MIN_SECONDS <= stimulus.duration_seconds <= STIMULUS_MAX_SECONDS,
-            "stimulus content duration must be between 45 and 60 seconds",
+            "stimulus content duration must be between 40 and 60 seconds",
         )
         elapsed = self._elapsed()
         self._require(elapsed >= self._rest_min_seconds, f"rest requires at least {self._rest_min_seconds:g} seconds")
@@ -513,7 +514,8 @@ class CollectionStateMachine:
     def finish_stimulus(self, trial_id: int) -> CollectionRunnerState:
         trial = self._require_trial(trial_id, TrialState.stimulus)
         elapsed = self._elapsed()
-        self._require(elapsed >= STIMULUS_MIN_SECONDS, "stimulus requires at least 45 seconds")
+        min_finish_elapsed = STIMULUS_MIN_SECONDS - STIMULUS_FINISH_EARLY_TOLERANCE_SECONDS
+        self._require(elapsed >= min_finish_elapsed, "stimulus requires at least 40 seconds")
         finish_deadline = STIMULUS_MAX_SECONDS + self._stimulus_finish_grace_seconds
         if elapsed > finish_deadline:
             self.interrupt(

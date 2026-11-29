@@ -18,11 +18,13 @@ import {
   DatasetParticipant,
   EmotionQuadrant,
   EmotionStimulus,
+  MLModelReport,
+  MLTrainingSummary,
   StimulusApprovalState,
 } from '../../core/services/dataset-collection.service';
 import { SensorStatus } from '../../core/services/eeg-ws.service';
 
-type CollectionTab = 'overview' | 'participants' | 'stimuli' | 'sessions';
+type CollectionTab = 'overview' | 'participants' | 'stimuli' | 'sessions' | 'ml';
 
 import {
   LanguageService,
@@ -74,7 +76,95 @@ export class DatasetCollectionComponent implements OnInit {
         key: 'sessions' as CollectionTab,
         label: this.lang.t('dataset.tab_sessions'),
       },
+      {
+        key: 'ml' as CollectionTab,
+        label: this.lang.currentLang() === 'th' ? 'โมเดล ML' : 'ML Model',
+      },
     ];
+  });
+
+  readonly mlSummary = signal<MLTrainingSummary | null>(null);
+  readonly mlLoading = signal(false);
+  readonly mlTraining = signal(false);
+  readonly mlError = signal<string | null>(null);
+  readonly selectedModel = signal<MLModelReport | null>(null);
+  readonly mlAlgorithm = signal<'random_forest' | 'svm'>('random_forest');
+  readonly mlLabelSource = signal<'self_report' | 'stimulus_quadrant'>('self_report');
+
+  readonly mlAlgorithmOptions = computed<
+    AppSelectOption<'random_forest' | 'svm'>[]
+  >(() => [
+    {
+      value: 'random_forest',
+      label:
+        this.lang.currentLang() === 'th'
+          ? 'Random Forest (แนะนำสำหรับข้อมูล EEG)'
+          : 'Random Forest (Recommended for EEG)',
+    },
+    {
+      value: 'svm',
+      label: 'Support Vector Machine (SVM · RBF)',
+    },
+  ]);
+
+  readonly mlLabelSourceOptions = computed<
+    AppSelectOption<'self_report' | 'stimulus_quadrant'>[]
+  >(() => [
+    {
+      value: 'self_report',
+      label:
+        this.lang.currentLang() === 'th'
+          ? 'Self-Report (อ้างอิงจากคะแนนที่ผู้เข้าร่วมประเมิน)'
+          : 'Self-Report (Participant Valence/Arousal)',
+    },
+    {
+      value: 'stimulus_quadrant',
+      label:
+        this.lang.currentLang() === 'th'
+          ? 'Stimulus Quadrant (อ้างอิงจากกลุ่มอารมณ์ของสื่อกระตุ้น)'
+          : 'Stimulus Quadrant (Assigned Stimulus Emotion)',
+    },
+  ]);
+
+  readonly mlClassCounts = computed(() => {
+    const summary = this.mlSummary();
+    if (!summary) {
+      return [];
+    }
+    const counts =
+      this.mlLabelSource() === 'self_report'
+        ? summary.class_counts_self_report
+        : summary.class_counts_stimulus;
+    const order: EmotionQuadrant[] = [
+      'positive_high',
+      'positive_low',
+      'negative_high',
+      'negative_low',
+    ];
+    return order.map((key) => ({
+      key,
+      label: this.mlClassLabel(key),
+      count: counts[key] ?? 0,
+    }));
+  });
+
+  readonly mlReadyClassCount = computed(
+    () => this.mlClassCounts().filter((c) => c.count > 0).length,
+  );
+
+  readonly mlFeatureEntries = computed(() => {
+    const model = this.selectedModel();
+    if (!model?.feature_importances) {
+      return [];
+    }
+    return Object.entries(model.feature_importances)
+      .map(([key, value]) => ({
+        key,
+        label: this.mlFeatureLabel(key),
+        value,
+        percent: Math.round(value * 10) / 10,
+      }))
+      .sort((a, b) => b.value - a.value);
   });
   readonly quadrants: EmotionQuadrant[] = [
     'positive_low',
@@ -105,7 +195,7 @@ export class DatasetCollectionComponent implements OnInit {
       { value: 'pending', label: isTh ? 'รอตรวจสอบ' : 'Pending QA' },
       {
         value: 'approved',
-        label: isTh ? 'อนุมัติ / ตรวจแล้ว' : 'Approved / Reviewed',
+        label: isTh ? 'อนุมัติแล้ว' : 'Approved',
       },
       { value: 'rejected', label: isTh ? 'ปฏิเสธทั้งหมด' : 'Rejected' },
     ];
@@ -300,9 +390,124 @@ export class DatasetCollectionComponent implements OnInit {
     this.loadStimuli();
     this.loadSessions();
     this.loadAvailableMedia();
+    this.loadMlSummary();
   }
   switchTab(tab: CollectionTab): void {
     this.activeTab.set(tab);
+    if (tab === 'ml' && !this.mlSummary()) {
+      this.loadMlSummary();
+    }
+  }
+
+  loadMlSummary(): void {
+    this.mlLoading.set(true);
+    this.mlError.set(null);
+    this.api.getMlSummary().subscribe({
+      next: (summary) => {
+        this.mlSummary.set(summary);
+        this.mlLoading.set(false);
+        if (!this.selectedModel() && summary.models.length > 0) {
+          this.selectedModel.set(summary.models[0]);
+        }
+      },
+      error: (err) => {
+        this.mlLoading.set(false);
+        this.mlError.set(
+          err?.error?.detail ??
+            (this.lang.currentLang() === 'th'
+              ? 'ไม่สามารถโหลดข้อมูลการเทรนโมเดล ML ได้'
+              : 'Unable to load ML training summary'),
+        );
+      },
+    });
+  }
+
+  trainMlModel(): void {
+    if (this.mlTraining()) {
+      return;
+    }
+    this.mlTraining.set(true);
+    this.mlError.set(null);
+    this.api
+      .trainMlModel(this.mlAlgorithm(), this.mlLabelSource())
+      .subscribe({
+        next: (report) => {
+          this.mlTraining.set(false);
+          this.selectedModel.set(report);
+          this.mlSummary.update((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  models: [report, ...prev.models.filter((m) => m.id !== report.id)],
+                }
+              : prev,
+          );
+          this.loadMlSummary();
+        },
+        error: (err) => {
+          this.mlTraining.set(false);
+          this.mlError.set(
+            err?.error?.detail ??
+              (this.lang.currentLang() === 'th'
+                ? 'การเทรนโมเดลไม่สำเร็จ กรุณาตรวจสอบจำนวนข้อมูลและคลาสอารมณ์'
+                : 'Model training failed. Please check dataset readiness.'),
+          );
+        },
+      });
+  }
+
+  selectModel(model: MLModelReport): void {
+    this.selectedModel.set(model);
+  }
+
+  cmCellIntensity(row: number[], val: number): number {
+    const rowSum = row.reduce((acc, item) => acc + item, 0);
+    if (rowSum <= 0) {
+      return 0;
+    }
+    return Math.round((val / rowSum) * 100) / 100;
+  }
+
+  mlClassLabel(key: string): string {
+    const isTh = this.lang.currentLang() === 'th';
+    switch (key) {
+      case 'positive_high':
+        return isTh ? 'ตื่นเต้น / สนุกสนาน' : 'Excited / Joy';
+      case 'positive_low':
+        return isTh ? 'ผ่อนคลาย / สงบ' : 'Relax / Calm';
+      case 'negative_high':
+        return isTh ? 'เครียด / ตกใจกลัว' : 'Stress / Fear';
+      case 'negative_low':
+        return isTh ? 'เศร้า / หดหู่' : 'Sad / Depressed';
+      default:
+        return key;
+    }
+  }
+
+  mlFeatureLabel(key: string): string {
+    const isTh = this.lang.currentLang() === 'th';
+    const labels: Record<string, string> = isTh
+      ? {
+          af7_alpha: 'AF7 Alpha (8-12 Hz)',
+          af7_beta: 'AF7 Beta (13-30 Hz)',
+          af8_alpha: 'AF8 Alpha (8-12 Hz)',
+          af8_beta: 'AF8 Beta (13-30 Hz)',
+          faa: 'FAA (สมมาตรหน้าผาก AF8/AF7)',
+          arousal_idx: 'Arousal Index (Beta/Alpha)',
+          delta_faa: 'Delta FAA (เทียบ Baseline)',
+          delta_arousal: 'Delta Arousal (เทียบ Baseline)',
+        }
+      : {
+          af7_alpha: 'AF7 Alpha (8-12 Hz)',
+          af7_beta: 'AF7 Beta (13-30 Hz)',
+          af8_alpha: 'AF8 Alpha (8-12 Hz)',
+          af8_beta: 'AF8 Beta (13-30 Hz)',
+          faa: 'Frontal Alpha Asymmetry (FAA)',
+          arousal_idx: 'Arousal Index (Beta/Alpha)',
+          delta_faa: 'Delta FAA (vs Baseline)',
+          delta_arousal: 'Delta Arousal (vs Baseline)',
+        };
+    return labels[key] ?? key;
   }
   onSessionSearchChange(value: string): void {
     this.sessionSearch.set(value);
@@ -451,7 +656,7 @@ export class DatasetCollectionComponent implements OnInit {
   }
   isStimulusDurationValid(): boolean {
     return (
-      this.stimulus.duration_seconds >= 45 &&
+      this.stimulus.duration_seconds >= 40 &&
       this.stimulus.duration_seconds <= 60
     );
   }
@@ -818,11 +1023,11 @@ export class DatasetCollectionComponent implements OnInit {
       }
 
       const isTh = this.lang.currentLang() === 'th';
-      if (duration < 45 || duration > 60) {
+      if (duration < 40 || duration > 60) {
         this.inspectError.set(
           isTh
-            ? `ความยาววิดีโอคือ ${duration} วินาที (มาตรฐานต้องอยู่ระหว่าง 45–60 วินาที)`
-            : `Video duration is ${duration}s (required range: 45–60 seconds)`,
+            ? `ความยาววิดีโอคือ ${duration} วินาที (มาตรฐานต้องอยู่ระหว่าง 40–60 วินาที)`
+            : `Video duration is ${duration}s (required range: 40–60 seconds)`,
         );
       } else {
         this.inspectSuccess.set(

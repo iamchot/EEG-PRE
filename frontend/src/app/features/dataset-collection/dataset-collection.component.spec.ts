@@ -96,21 +96,21 @@ describe('DatasetCollectionComponent', () => {
     expect(new Date(body.consent_confirmed_at).toISOString()).toBe(body.consent_confirmed_at);
   });
 
-  [45, 60].forEach((duration) => it(`accepts a ${duration}-second stimulus`, () => {
+  [40, 60].forEach((duration) => it(`accepts a ${duration}-second stimulus`, () => {
     component.stimulus.duration_seconds = duration;
     expect(component.isStimulusDurationValid()).toBeTrue();
   }));
 
-  [44, 61].forEach((duration) => it(`rejects a ${duration}-second stimulus`, () => {
+  [39, 61].forEach((duration) => it(`rejects a ${duration}-second stimulus`, () => {
     component.stimulus.duration_seconds = duration;
     expect(component.isStimulusDurationValid()).toBeFalse();
   }));
 
   it('blocks invalid stimulus submissions and sends the exact valid body at both duration boundaries', () => {
     const base = { title: 'Clip', file_path: '/media/clip.mp4', checksum: 'a'.repeat(64), target_quadrant: 'negative_high' as const, approval_state: 'approved' as const, stimulus_set_version: 'set-2' };
-    for (const duration_seconds of [44, 61]) { component.stimulus = { ...base, duration_seconds }; component.registerStimulus(); }
+    for (const duration_seconds of [39, 61]) { component.stimulus = { ...base, duration_seconds }; component.registerStimulus(); }
     expect(service.createStimulus).not.toHaveBeenCalled();
-    for (const duration_seconds of [45, 60]) {
+    for (const duration_seconds of [40, 60]) {
       component.stimulus = { ...base, duration_seconds }; component.registerStimulus();
       expect(service.createStimulus).toHaveBeenCalledWith({ ...base, duration_seconds });
     }

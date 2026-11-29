@@ -366,7 +366,7 @@ def upload_and_create_stimulus(
                 pass
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"ความยาวคลิป ({result['duration_seconds']} วินาที) ไม่อยู่ในช่วง 45–60 วินาที",
+                detail=f"ความยาวคลิป ({result['duration_seconds']} วินาที) ไม่อยู่ในช่วง 40–60 วินาที",
             )
 
         body = StimulusCreate(
@@ -722,6 +722,34 @@ def get_trial_eeg_waveform(
             for r in sampled
         ],
     }
+
+
+class MLTrainRequest(BaseModel):
+    algorithm: str = "random_forest"
+    label_source: str = "self_report"
+
+
+@router.get("/ml/summary")
+def ml_training_summary(admin: AdminUser, db: Session = Depends(get_db)):
+    from app.services.ml_training_service import get_ml_training_summary
+
+    return get_ml_training_summary(db)
+
+
+@router.post("/ml/train")
+def ml_train_model(
+    body: MLTrainRequest,
+    admin: AdminUser,
+    db: Session = Depends(get_db),
+):
+    from app.services.ml_training_service import MLTrainingError, train_emotion_model
+
+    alg = "svm" if body.algorithm == "svm" else "random_forest"
+    src = "stimulus_quadrant" if body.label_source == "stimulus_quadrant" else "self_report"
+    try:
+        return train_emotion_model(db, algorithm=alg, label_source=src)
+    except MLTrainingError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
 
 
 def _collection_session(db: Session, session_id: int) -> CollectionSession:

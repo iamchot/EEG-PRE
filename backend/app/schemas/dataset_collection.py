@@ -37,7 +37,7 @@ class StimulusCreate(BaseModel):
     title: str
     file_path: str
     checksum: str
-    duration_seconds: float = Field(ge=45, le=60)
+    duration_seconds: float = Field(ge=40, le=60)
     target_quadrant: Quadrant
     approval_state: StimulusApprovalState
     stimulus_set_version: str

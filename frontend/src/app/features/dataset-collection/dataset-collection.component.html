@@ -435,7 +435,7 @@
             <div class="sessions-filter-bar">
               <div class="filter-field">
                 <span class="filter-label">{{
-                  lang.currentLang() === 'th' ? 'ค้นหา' : 'Search'
+                  lang.currentLang() === "th" ? "ค้นหา" : "Search"
                 }}</span>
                 <input
                   type="search"
@@ -451,9 +451,9 @@
               </div>
               <div class="filter-field">
                 <span class="filter-label">{{
-                  lang.currentLang() === 'th'
-                    ? 'การตรวจสอบ (QA)'
-                    : 'Admin Review (QA)'
+                  lang.currentLang() === "th"
+                    ? "การตรวจสอบ (QA)"
+                    : "Admin Review (QA)"
                 }}</span>
                 <app-select
                   class="sessions-filter-select"
@@ -464,7 +464,7 @@
               </div>
               <div class="filter-field">
                 <span class="filter-label">{{
-                  lang.currentLang() === 'th' ? 'สถานะรอบ' : 'Session State'
+                  lang.currentLang() === "th" ? "สถานะรอบ" : "Session State"
                 }}</span>
                 <app-select
                   class="sessions-filter-select"
@@ -915,7 +915,7 @@
           <input
             name="duration"
             type="number"
-            min="45"
+            min="40"
             max="60"
             step="0.01"
             required
@@ -925,8 +925,8 @@
           />
           <small class="field-hint">{{
             lang.currentLang() === "th"
-              ? "⏱️ ล็อกการแก้ไข: อ่านค่าจาก Metadata ของคลิปจริง (ต้องอยู่ระหว่าง 45–60 วินาที)"
-              : "⏱️ Locked: Probed from video metadata (must be 45-60s)"
+              ? "⏱️ ล็อกการแก้ไข: อ่านค่าจาก Metadata ของคลิปจริง (ต้องอยู่ระหว่าง 40–60 วินาที)"
+              : "⏱️ Locked: Probed from video metadata (must be 40-60s)"
           }}</small>
         </label>
         <label
@@ -1010,8 +1010,7 @@
                       [disabled]="updatingStimulusId() === item.id"
                       (click)="updateStimulusApproval(item, 'retired')"
                     >
-                      🚫
-                      {{ lang.currentLang() === "th" ? "ปลดระวาง" : "Retire" }}
+                      {{ lang.currentLang() === "th" ? "ถอนสื่อ" : "Retire" }}
                     </button>
                   }
                   @if (item.approval_state === "retired") {
@@ -1154,6 +1153,422 @@
           }
         </div>
       </section>
+    </section>
+  }
+
+  @if (activeTab() === "ml") {
+    <section
+      id="collection-panel-ml"
+      aria-labelledby="collection-tab-ml"
+      class="ml-tab-layout"
+      role="tabpanel"
+    >
+      <div class="ml-kpi-grid">
+        <article class="stat-card">
+          <span class="stat-label">{{
+            lang.currentLang() === "th"
+              ? "ชุดข้อมูล 256 Hz ที่อนุมัติแล้ว"
+              : "Approved 256 Hz Trials"
+          }}</span>
+          <strong class="stat-value">
+            {{ mlSummary()?.accepted_256hz_trials ?? 0 }}
+          </strong>
+          <small class="stat-sub">
+            {{
+              lang.currentLang() === "th"
+                ? "รอบทดลองคุณภาพสูงสำหรับเทรนจริง"
+                : "High-rate trials ready for training"
+            }}
+            @if ((mlSummary()?.legacy_low_hz_trials ?? 0) > 0) {
+              · {{ mlSummary()?.legacy_low_hz_trials }}
+              {{
+                lang.currentLang() === "th"
+                  ? "รอบความถี่ต่ำถูกคัดออก"
+                  : "low-Hz excluded"
+              }}
+            }
+          </small>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">{{
+            lang.currentLang() === "th"
+              ? "คลาสอารมณ์ที่พร้อมเทรน"
+              : "Available Emotion Classes"
+          }}</span>
+          <strong class="stat-value">{{ mlReadyClassCount() }} / 4</strong>
+          <small class="stat-sub">
+            {{
+              lang.currentLang() === "th"
+                ? "ต้องมีอย่างน้อย 2 คลาสขึ้นไป"
+                : "Minimum 2 classes required"
+            }}
+          </small>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">{{
+            lang.currentLang() === "th"
+              ? "โมเดลที่เทรนแล้ว"
+              : "Trained Model Versions"
+          }}</span>
+          <strong class="stat-value">
+            {{ mlSummary()?.models?.length ?? 0 }}
+          </strong>
+          <small class="stat-sub">
+            {{
+              lang.currentLang() === "th"
+                ? "บันทึกเวอร์ชันพร้อมใช้งาน"
+                : "Saved ModelVersion artifacts"
+            }}
+          </small>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">{{
+            lang.currentLang() === "th"
+              ? "ความแม่นยำล่าสุด"
+              : "Selected Model Accuracy"
+          }}</span>
+          <strong class="stat-value accent-value">
+            @if (selectedModel(); as currentModel) {
+              {{ currentModel.accuracy.toFixed(1) }}%
+            } @else {
+              --
+            }
+          </strong>
+          <small class="stat-sub">
+            @if (selectedModel(); as currentModel) {
+              {{ currentModel.version }} · {{ currentModel.cv_folds }}-Fold CV
+            } @else {
+              {{
+                lang.currentLang() === "th"
+                  ? "ยังไม่มีผลประเมิน"
+                  : "No model evaluated yet"
+              }}
+            }
+          </small>
+        </article>
+      </div>
+
+      <div class="ml-split-grid">
+        <article class="panel ml-control-panel">
+          <div class="panel-head-row">
+            <div>
+              <h2>
+                {{
+                  lang.currentLang() === "th"
+                    ? "ตั้งค่าและเทรนโมเดลจำแนกอารมณ์"
+                    : "Configure and Train Emotion Model"
+                }}
+              </h2>
+              <p class="panel-sub">
+                {{
+                  lang.currentLang() === "th"
+                    ? "สกัดคุณลักษณะคลื่น Alpha/Beta, FAA และ Arousal จากช่วง 2 วินาทีเทียบกับ Baseline"
+                    : "Extracts 2s epoch Alpha/Beta, FAA, and Arousal features relative to baseline"
+                }}
+              </p>
+            </div>
+          </div>
+
+          <div class="ml-form-stack">
+            <label class="ml-field">
+              <span>{{
+                lang.currentLang() === "th" ? "อัลกอริทึม" : "Algorithm"
+              }}</span>
+              <app-select
+                name="mlAlgorithm"
+                [options]="mlAlgorithmOptions()"
+                [ngModel]="mlAlgorithm()"
+                (ngModelChange)="mlAlgorithm.set($event)"
+              />
+            </label>
+
+            <label class="ml-field">
+              <span>{{
+                lang.currentLang() === "th"
+                  ? "แหล่งข้อมูล Label เป้าหมาย"
+                  : "Target Label Source"
+              }}</span>
+              <app-select
+                name="mlLabelSource"
+                [options]="mlLabelSourceOptions()"
+                [ngModel]="mlLabelSource()"
+                (ngModelChange)="mlLabelSource.set($event)"
+              />
+            </label>
+          </div>
+
+          <div class="ml-class-preview">
+            <span class="ml-preview-title">{{
+              lang.currentLang() === "th"
+                ? "จำนวนรอบทดลองแยกตามคลาส (จากแหล่ง Label ที่เลือก)"
+                : "Trials per Class (Selected Label Source)"
+            }}</span>
+            <div class="ml-class-chips">
+              @for (item of mlClassCounts(); track item.key) {
+                <div class="ml-class-chip" [class.is-empty]="item.count === 0">
+                  <span class="ml-chip-name">{{ item.label }}</span>
+                  <strong class="ml-chip-count">{{ item.count }}</strong>
+                </div>
+              }
+            </div>
+          </div>
+
+          @if (mlError()) {
+            <div class="alert-error">{{ mlError() }}</div>
+          }
+
+          <div class="ml-train-actions">
+            <button
+              type="button"
+              class="primary"
+              [disabled]="mlTraining() || mlReadyClassCount() < 2"
+              (click)="trainMlModel()"
+            >
+              @if (mlTraining()) {
+                {{
+                  lang.currentLang() === "th"
+                    ? "กำลังสกัดฟีเจอร์และเทรนโมเดล..."
+                    : "Extracting features and training..."
+                }}
+              } @else {
+                {{
+                  lang.currentLang() === "th"
+                    ? "เริ่มเทรนโมเดลและประเมินผล"
+                    : "Train and Evaluate Model"
+                }}
+              }
+            </button>
+            <button
+              type="button"
+              class="ml-secondary-btn"
+              [disabled]="mlLoading()"
+              (click)="loadMlSummary()"
+            >
+              {{ lang.currentLang() === "th" ? "รีเฟรชข้อมูล" : "Refresh" }}
+            </button>
+          </div>
+        </article>
+
+        <article class="panel ml-report-panel">
+          @if (selectedModel(); as model) {
+            <div class="panel-head-row">
+              <div>
+                <h2>
+                  {{
+                    lang.currentLang() === "th"
+                      ? "ผลการประเมินโมเดล"
+                      : "Model Evaluation Report"
+                  }}
+                </h2>
+                <p class="panel-sub">
+                  {{ model.version }} ·
+                  {{
+                    model.algorithm === "random_forest"
+                      ? "Random Forest"
+                      : "SVM (RBF)"
+                  }}
+                  · {{ model.trial_count }}
+                  {{ lang.currentLang() === "th" ? "รอบ" : "trials" }} ({{
+                    model.epoch_count
+                  }}
+                  epochs)
+                </p>
+              </div>
+              <span class="badge badge-approved">
+                {{ model.cv_folds }}-Fold Group CV
+              </span>
+            </div>
+
+            <div class="ml-metrics-grid">
+              <div class="ml-metric-box">
+                <span>Accuracy</span>
+                <strong>{{ model.accuracy.toFixed(1) }}%</strong>
+              </div>
+              <div class="ml-metric-box">
+                <span>Precision</span>
+                <strong>{{ model.precision.toFixed(1) }}%</strong>
+              </div>
+              <div class="ml-metric-box">
+                <span>Recall</span>
+                <strong>{{ model.recall.toFixed(1) }}%</strong>
+              </div>
+              <div class="ml-metric-box">
+                <span>F1-Score</span>
+                <strong>{{ model.f1_score.toFixed(1) }}%</strong>
+              </div>
+            </div>
+
+            <div class="ml-sub-section">
+              <h3>
+                {{
+                  lang.currentLang() === "th"
+                    ? "เมทริกซ์ความสับสน (Confusion Matrix)"
+                    : "Confusion Matrix"
+                }}
+              </h3>
+              <div class="table-responsive">
+                <table class="ml-cm-table">
+                  <thead>
+                    <tr>
+                      <th>
+                        {{
+                          lang.currentLang() === "th"
+                            ? "จริง \\ ทาย"
+                            : "True \\ Pred"
+                        }}
+                      </th>
+                      @for (colKey of model.class_order; track colKey) {
+                        <th>{{ mlClassLabel(colKey) }}</th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (
+                      row of model.confusion_matrix;
+                      track $index;
+                      let ri = $index
+                    ) {
+                      <tr>
+                        <th>{{ mlClassLabel(model.class_order[ri]) }}</th>
+                        @for (cell of row; track $index; let ci = $index) {
+                          <td
+                            [class.cm-diag]="ri === ci"
+                            [style.--cm-intensity]="cmCellIntensity(row, cell)"
+                          >
+                            {{ cell }}
+                          </td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            @if (mlFeatureEntries().length > 0) {
+              <div class="ml-sub-section">
+                <h3>
+                  {{
+                    lang.currentLang() === "th"
+                      ? "ความสำคัญของฟีเจอร์คลื่นสมอง (Feature Importance)"
+                      : "EEG Feature Importance"
+                  }}
+                </h3>
+                <div class="ml-feature-bars">
+                  @for (feat of mlFeatureEntries(); track feat.key) {
+                    <div class="ml-feature-row">
+                      <div class="ml-feature-meta">
+                        <span>{{ feat.label }}</span>
+                        <strong>{{ feat.percent }}%</strong>
+                      </div>
+                      <div class="ml-feature-track">
+                        <div
+                          class="ml-feature-fill"
+                          [style.width.%]="feat.percent"
+                        ></div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          } @else {
+            <div class="ml-empty-state">
+              <h3>
+                {{
+                  lang.currentLang() === "th"
+                    ? "ยังไม่มีโมเดลที่ถูกเทรน"
+                    : "No Trained Model Selected"
+                }}
+              </h3>
+              <p>
+                {{
+                  lang.currentLang() === "th"
+                    ? "เลือกอัลกอริทึมและแหล่ง Label ด้านซ้าย แล้วกดปุ่มเริ่มเทรนโมเดลเพื่อดูผล Accuracy, Confusion Matrix และ Feature Importance"
+                    : "Select an algorithm and label source, then train a model to view Accuracy, Confusion Matrix, and Feature Importance."
+                }}
+              </p>
+            </div>
+          }
+        </article>
+      </div>
+
+      <article class="panel ml-history-panel">
+        <div class="panel-head-row">
+          <div>
+            <h2>
+              {{
+                lang.currentLang() === "th"
+                  ? "ประวัติเวอร์ชันโมเดล (Model Versions)"
+                  : "Saved Model Versions"
+              }}
+            </h2>
+            <p class="panel-sub">
+              {{
+                lang.currentLang() === "th"
+                  ? "คลิกที่รายการเพื่อดูรายละเอียดผลการประเมินของเวอร์ชันนั้น"
+                  : "Click any row to inspect its evaluation report"
+              }}
+            </p>
+          </div>
+          <span class="count-pill">
+            {{ mlSummary()?.models?.length ?? 0 }}
+            {{ lang.currentLang() === "th" ? "เวอร์ชัน" : "versions" }}
+          </span>
+        </div>
+
+        @if ((mlSummary()?.models?.length ?? 0) === 0) {
+          <p class="empty-msg">
+            {{
+              lang.currentLang() === "th"
+                ? "ยังไม่มีประวัติการเทรนโมเดลในระบบ"
+                : "No trained models recorded yet."
+            }}
+          </p>
+        } @else {
+          <div class="ml-history-list">
+            @for (item of mlSummary()?.models ?? []; track item.id) {
+              <button
+                type="button"
+                class="ml-history-row"
+                [class.is-selected]="selectedModel()?.id === item.id"
+                (click)="selectModel(item)"
+              >
+                <div class="ml-history-main">
+                  <strong>{{ item.version }}</strong>
+                  <span>
+                    {{
+                      item.algorithm === "random_forest"
+                        ? "Random Forest"
+                        : "SVM (RBF)"
+                    }}
+                    ·
+                    {{
+                      item.label_source === "self_report"
+                        ? "Self-Report"
+                        : "Stimulus Quadrant"
+                    }}
+                    · {{ item.trial_count }}
+                    {{ lang.currentLang() === "th" ? "รอบ" : "trials" }}
+                  </span>
+                </div>
+                <div class="ml-history-metrics">
+                  <span class="ml-history-acc">
+                    Acc {{ item.accuracy.toFixed(1) }}%
+                  </span>
+                  <span class="ml-history-f1">
+                    F1 {{ item.f1_score.toFixed(1) }}%
+                  </span>
+                  <small>{{ item.created_at | thaiDate }}</small>
+                </div>
+              </button>
+            }
+          </div>
+        }
+      </article>
     </section>
   }
 

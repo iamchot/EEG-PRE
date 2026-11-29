@@ -225,6 +225,34 @@ export interface TrialEegWaveformResponse {
   points: TrialEegWaveformPoint[];
 }
 
+export interface MLModelReport {
+  id: number;
+  version: string;
+  dataset_version: string;
+  created_at: string | null;
+  algorithm: 'random_forest' | 'svm';
+  label_source: 'self_report' | 'stimulus_quadrant';
+  trial_count: number;
+  epoch_count: number;
+  classes: string[];
+  cv_folds: number;
+  accuracy: number;
+  precision: number;
+  recall: number;
+  f1_score: number;
+  confusion_matrix: number[][];
+  class_order: string[];
+  feature_importances: Record<string, number>;
+}
+
+export interface MLTrainingSummary {
+  accepted_256hz_trials: number;
+  legacy_low_hz_trials: number;
+  class_counts_self_report: Record<string, number>;
+  class_counts_stimulus: Record<string, number>;
+  models: MLModelReport[];
+}
+
 export interface CollectionList<T> { items: T[]; }
 
 @Injectable({ providedIn: 'root' })
@@ -375,6 +403,20 @@ export class DatasetCollectionService {
   getTrialEegWaveform(trialId: number, maxPoints = 320): Observable<TrialEegWaveformResponse> {
     return this.http.get<TrialEegWaveformResponse>(`${this.baseUrl}/trials/${trialId}/eeg-waveform`, {
       params: new HttpParams().set('max_points', maxPoints),
+    });
+  }
+
+  getMlSummary(): Observable<MLTrainingSummary> {
+    return this.http.get<MLTrainingSummary>(`${this.baseUrl}/ml/summary`);
+  }
+
+  trainMlModel(
+    algorithm: 'random_forest' | 'svm',
+    labelSource: 'self_report' | 'stimulus_quadrant',
+  ): Observable<MLModelReport> {
+    return this.http.post<MLModelReport>(`${this.baseUrl}/ml/train`, {
+      algorithm,
+      label_source: labelSource,
     });
   }
 

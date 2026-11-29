@@ -19,7 +19,8 @@ timestamp, tp9, af7, af8, tp10, tp9_quality, af7_quality, af8_quality, tp10_qual
 | `tp10_quality` | float (0–100) | คะแนนสัมผัสอิเล็กโทรดหู-ขวา |
 | `marker` | string | เหตุการณ์ (ส่วนใหญ่ว่าง ยกเว้นแถว Event) |
 
-> **อัตราตัวอย่าง**: ~22 Hz (Muse ส่ง 256 Hz → browser average เป็น packet ทุก ~45 ms)
+> **อัตราตัวอย่าง**: ปัจจุบันบันทึกที่ **~256 Hz** (`~256.1 samples/s` จาก Muse LSL stream โดยตรง)  
+> *(หมายเหตุ: ตัวอย่าง `trial-37.csv` ด้านล่างเป็นไฟล์รุ่นเก่าที่ ~22 Hz ก่อนอัปเกรด pipeline ซึ่งระบบเทรน ML จะคัดไฟล์ที่ต่ำกว่า 25 Hz ออกอัตโนมัติ)*
 
 ---
 
@@ -125,8 +126,10 @@ AtomicEEGWriter
 | `raw_size_bytes` | 337,106 bytes | ขนาดไฟล์ |
 | `accepted_clean_seconds` | float | วิที่สัญญาณผ่าน QC |
 | `wall_clock_seconds` | float | เวลาบันทึกทั้งหมด |
-| `valence_rating` | 1–9 | ประเมิน SAM หลัง rating_end |
-| `arousal_rating` | 1–9 | ประเมิน SAM |
+| `valence_rating` | 1–9 | ประเมิน SAM หลัง rating_end (ค่า `5` ถือเป็นกลาง ไม่ใช้เป็น Label) |
+| `arousal_rating` | 1–9 | ประเมิน SAM (ค่า `5` ถือเป็นกลาง ไม่ใช้เป็น Label) |
+| `confidence` | 1–5 | ความมั่นใจในการประเมิน (`< 3` จะไม่นำไปใช้เป็น Self-Report Label) |
+| `review_state` | `pending` / `accepted` / `rejected` | ผลตรวจคุณภาพสัญญาณ (QA) โดย Admin |
 | `state` | completed | สถานะ trial |
 
 > **ข้อมูล EEG ดิบ ไม่เก็บลง DB ทั้งหมด** — เก็บแค่ **path + checksum + สถิติ** ไว้ใน DB  

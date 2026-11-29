@@ -84,7 +84,7 @@ def inspect_stimulus_file(rel_path: str, stimulus_root: Path) -> dict:
     file_size = target_path.stat().st_size
     rel_normalized = str(target_path.relative_to(stimulus_root.resolve())).replace("\\", "/")
     suggested_quadrant = infer_suggested_quadrant(rel_normalized)
-    is_valid_duration = 45.0 <= duration <= 60.0
+    is_valid_duration = 40.0 <= duration <= 60.0
 
     return {
         "file_path": rel_normalized,
@@ -173,7 +173,7 @@ def save_uploaded_stimulus(
     duration = get_mp4_duration(dest_file)
     rel_normalized = str(dest_file.relative_to(stimulus_root_resolved)).replace("\\", "/")
     suggested_quadrant = infer_suggested_quadrant(rel_normalized)
-    is_valid_duration = 45.0 <= duration <= 60.0
+    is_valid_duration = 40.0 <= duration <= 60.0
 
     return {
         "file_path": rel_normalized,

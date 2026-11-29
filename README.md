@@ -3,7 +3,8 @@
 > **หมายเหตุสำคัญ (Product Disclaimer):**  
 > ระบบนี้เป็นระบบต้นแบบเพื่อความบันเทิงและการวิจัย (Entertainment & Research Prototype)  
 > **ไม่ใช่เครื่องมือหรืออุปกรณ์ทางการแพทย์ (Not a medical device)** และห้ามนำไปใช้ในการตรวจ วินิจฉัย บำบัด หรือรักษาโรคทางการแพทย์  
-> ข้อมูลและขั้นตอนการจัดเก็บชุดข้อมูล Muse 2 ให้อ้างอิงตามเอกสาร [`backend/COLLECTION_OPERATIONS.md`](backend/COLLECTION_OPERATIONS.md)
+> ข้อมูลและขั้นตอนการจัดเก็บชุดข้อมูล Muse 2 ให้อ้างอิงตามเอกสาร [`backend/COLLECTION_OPERATIONS.md`](backend/COLLECTION_OPERATIONS.md)  
+> สำหรับการซิงก์ไฟล์ระหว่างทีมและการ Deploy ดูที่ [`TEAM_DEV_GUIDE.md`](TEAM_DEV_GUIDE.md) และ [`DEPLOY.md`](DEPLOY.md)
 
 ระบบต้นแบบสร้างการ์ตูนคอมิก 4 ช่องจากสัญญาณคลื่นสมอง (EEG) ด้วย Generative AI (Gemini + ComfyUI) พร้อมระบบจัดเก็บชุดข้อมูลคลื่นสมองมาตรฐานสำหรับการทดลอง (Dataset Collection Protocol) ด้วยชุดอุปกรณ์ Muse 2
 
@@ -81,9 +82,9 @@ npm start
 2. **Baseline 1: ลืมตาและมองจุดกึ่งกลาง (Eyes Open):**
    - ระยะเวลา 60 วินาที โดยต้องมีสัญญาณสะอาดผ่านเกณฑ์ (Clean signal gate) อย่างน้อย 30 วินาที
 3. **Baseline 2: หลับตาและอยู่นิ่ง (Eyes Closed):**
-   - ระยะเวลา 60 วินาที โดยต้องมีสัญญาณสะอาดผ่านเกณฑ์อย่างน้อย 30 วินาที
+   - ระยะเวลา 60 วินาที (ไม่มีจุดกึ่งกลาง `+` บนหน้าจอ) โดยต้องมีสัญญาณสะอาดผ่านเกณฑ์อย่างน้อย 30 วินาที
 4. **การทดลองสิ่งเร้า 12 Trials (Trial Loop):**
-   - **Rest / Fixation (10–15 วินาที):** ผู้เข้าร่วมนั่งพักมองจุดกึ่งกลาง (+) เพื่อปรับสัญญาณให้คงที่
+   - **Rest / Fixation (0–15 วินาที ตามการตั้งค่าใน `.env`):** ผู้เข้าร่วมนั่งพักมองจุดกึ่งกลาง (+) เพื่อปรับสัญญาณให้คงที่
    - **Stimulus Playback:** เล่นวิดีโอคลิปกระตุ้นอารมณ์ที่ผ่านการตรวจสอบ Checksum
    - **Artifact Markers:** Admin บันทึกสิ่งรบกวนสัญญาณแบบ Real-time (กะพริบตาถี่, ไอ, พูด, ขยับศีรษะ, สัมผัสอุปกรณ์, อุปกรณ์หลุด)
    - **Self-Assessment Rating (SAM):** ผู้เข้าร่วมประเมินความรู้สึก (Valence 1–9, Arousal 1–9, Confidence 1–5)
@@ -92,6 +93,9 @@ npm start
    - มีปุ่ม Emergency Stop ขัดจังหวะทันทีเมื่อเกิดเหตุฉุกเฉิน
    - รองรับการ Resume ต่อจาก Step ล่าสุดที่ค้างไว้โดยไม่สูญเสียลำดับ Trial
    - ส่งออกข้อมูลสัญญาณดิบ (CSV) พร้อม Metadata สำหรับนำไปเทรนโมเดล
+6. **การตรวจสอบคุณภาพ (QA) และการเทรนโมเดล ML:**
+   - Admin ตรวจกราฟคลื่นสมอง (`TP9`, `AF7`, `AF8`, `TP10`) และสัดส่วน `Alpha vs Beta` เพื่ออนุมัติ (`accepted`) หรือปฏิเสธ (`rejected`) รายรอบ
+   - แท็บ **โมเดล ML** ใน `/admin/dataset-collection` รองรับการเทรน **Random Forest** และ **SVM (RBF)** จากรอบ 256 Hz ที่ผ่านการอนุมัติ พร้อมแสดง Accuracy, Precision, Recall, F1-Score, Confusion Matrix, Feature Importance และบันทึก `ModelVersion`
 
 ---
 
@@ -266,7 +270,9 @@ EEG-PRE/
 | `backend/app/services/eeg_service.py` | 10-state machine สำหรับ User EEG Session |
 | `backend/app/services/collection_state_machine.py` | State machine สำหรับ Dataset Collection |
 | `backend/app/services/raw_eeg_writer.py` | Atomic CSV writer (partial → sha256 → rename) |
+| `backend/app/services/ml_training_service.py` | เทรนและประเมินโมเดล ML (Random Forest / SVM) จาก CSV 256 Hz |
 | `backend/app/services/muse_bridge_manager.py` | BLE scan, muselsl bridge, LSL verification |
+| `TEAM_DEV_GUIDE.md` | คู่มือซิงก์โฟลเดอร์ข้อมูลและ `.env` สำหรับทีมพัฒนา |
 | `backend/app/services/gemini_service.py` | Story prompt → 4-panel dialogue |
 | `backend/app/services/diffusion_service.py` | ComfyUI polling → comic panel images |
 | `frontend/src/app/app.config.ts` | APP_INITIALIZER สำหรับ auth persistence |
