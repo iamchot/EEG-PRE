@@ -1072,13 +1072,24 @@
           }}
         </button>
       </form>
-      <section class="panel">
-        <h2>{{ "dataset.all_stimuli_list" | translate }}</h2>
+      <section class="panel stimuli-list-panel">
+        <div class="stimuli-list-header">
+          <h2>{{ "dataset.all_stimuli_list" | translate }}</h2>
+          @if (!stimuliLoading() && stimuli().length > 0) {
+            <span class="stimuli-total-badge">
+              {{
+                lang.currentLang() === "th"
+                  ? "ทั้งหมด " + stimuli().length + " รายการ"
+                  : stimuli().length + " items"
+              }}
+            </span>
+          }
+        </div>
         <div class="list">
           @if (stimuliLoading()) {
             <p role="status">Loading stimuli…</p>
           } @else {
-            @for (item of stimuli(); track item.id) {
+            @for (item of paginatedStimuli(); track item.id) {
               <div class="list-row stimulus-row">
                 <div class="stimulus-info-col">
                   <div class="stimulus-title-row">
@@ -1144,6 +1155,59 @@
             }
           }
         </div>
+        @if (!stimuliLoading() && totalStimuliPages() > 1) {
+          <nav
+            class="table-pagination-bar stimuli-pagination-bar"
+            [attr.aria-label]="
+              lang.currentLang() === 'th'
+                ? 'เปลี่ยนหน้ารายการสื่อกระตุ้น'
+                : 'Stimuli pagination'
+            "
+          >
+            <button
+              type="button"
+              class="table-page-btn stimuli-page-prev"
+              [disabled]="currentStimuliPage() <= 1"
+              (click)="prevStimuliPage()"
+            >
+              ‹ {{ lang.currentLang() === "th" ? "ก่อนหน้า" : "Prev" }}
+            </button>
+            <div class="stimuli-page-center">
+              <div class="stimuli-page-numbers">
+                @for (entry of visibleStimuliPages(); track $index) {
+                  @if (entry === "ellipsis") {
+                    <span class="stimuli-page-ellipsis" aria-hidden="true"
+                      >…</span
+                    >
+                  } @else {
+                    <button
+                      type="button"
+                      class="stimuli-page-num"
+                      [class.active]="currentStimuliPage() === entry"
+                      [attr.aria-current]="
+                        currentStimuliPage() === entry ? 'page' : null
+                      "
+                      (click)="goToStimuliPage(entry)"
+                    >
+                      {{ entry }}
+                    </button>
+                  }
+                }
+              </div>
+              <span class="table-page-info stimuli-page-compact">
+                {{ currentStimuliPage() }} / {{ totalStimuliPages() }}
+              </span>
+            </div>
+            <button
+              type="button"
+              class="table-page-btn stimuli-page-next"
+              [disabled]="currentStimuliPage() >= totalStimuliPages()"
+              (click)="nextStimuliPage()"
+            >
+              {{ lang.currentLang() === "th" ? "ถัดไป" : "Next" }} ›
+            </button>
+          </nav>
+        }
       </section>
     </section>
   }

@@ -371,4 +371,69 @@ describe('DatasetCollectionComponent', () => {
     expect(component.stimulus.file_path).toBe('excited/excited1.mp4');
     expect(service.inspectStimulusFile).toHaveBeenCalledWith('excited/excited1.mp4');
   });
+
+  it('paginates stimuli at 5 items per page and resets to page 1 on creation', () => {
+    const mockStimuli = Array.from({ length: 12 }, (_, idx) => ({
+      id: idx + 1,
+      title: `Stimulus ${idx + 1}`,
+      file_path: `relax/clip_${idx + 1}.mp4`,
+      checksum: 'a'.repeat(64),
+      duration_seconds: 50,
+      target_quadrant: 'positive_low' as const,
+      approval_state: 'approved' as const,
+      stimulus_set_version: 'v1',
+      created_at: '2026-01-01T00:00:00Z',
+    }));
+
+    component.stimuli.set(mockStimuli);
+    component.switchTab('stimuli');
+    fixture.detectChanges();
+
+    expect(component.totalStimuliPages()).toBe(3);
+    expect(component.paginatedStimuli().map((s) => s.title)).toEqual([
+      'Stimulus 1',
+      'Stimulus 2',
+      'Stimulus 3',
+      'Stimulus 4',
+      'Stimulus 5',
+    ]);
+
+    const prevBtn = fixture.nativeElement.querySelector('.stimuli-page-prev') as HTMLButtonElement;
+    const nextBtn = fixture.nativeElement.querySelector('.stimuli-page-next') as HTMLButtonElement;
+    expect(prevBtn.disabled).toBeTrue();
+    expect(nextBtn.disabled).toBeFalse();
+
+    nextBtn.click();
+    fixture.detectChanges();
+    expect(component.currentStimuliPage()).toBe(2);
+    expect(component.paginatedStimuli().map((s) => s.title)).toEqual([
+      'Stimulus 6',
+      'Stimulus 7',
+      'Stimulus 8',
+      'Stimulus 9',
+      'Stimulus 10',
+    ]);
+
+    component.goToStimuliPage(3);
+    fixture.detectChanges();
+    expect(component.paginatedStimuli().map((s) => s.title)).toEqual([
+      'Stimulus 11',
+      'Stimulus 12',
+    ]);
+    expect(nextBtn.disabled).toBeTrue();
+
+    // Registering a new stimulus resets pagination to page 1
+    component.stimulus = {
+      title: 'New Clip',
+      file_path: 'relax/new.mp4',
+      checksum: 'b'.repeat(64),
+      duration_seconds: 45,
+      target_quadrant: 'positive_low',
+      approval_state: 'approved',
+      stimulus_set_version: 'v1',
+    };
+    component.registerStimulus();
+    fixture.detectChanges();
+    expect(component.currentStimuliPage()).toBe(1);
+  });
 });

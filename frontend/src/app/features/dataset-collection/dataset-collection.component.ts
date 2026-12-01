@@ -187,6 +187,8 @@ export class DatasetCollectionComponent implements OnInit {
   >('all');
   readonly sessionsPageSize = 5;
   readonly sessionsPage = signal(1);
+  readonly stimuliPageSize = 5;
+  readonly stimuliPage = signal(1);
 
   readonly qaFilterOptions = computed<AppSelectOption<string>[]>(() => {
     const isTh = this.lang.currentLang() === 'th';
@@ -272,6 +274,37 @@ export class DatasetCollectionComponent implements OnInit {
   readonly paginatedSessions = computed(() => {
     const start = (this.sessionsPage() - 1) * this.sessionsPageSize;
     return this.filteredSessions().slice(start, start + this.sessionsPageSize);
+  });
+  readonly totalStimuliPages = computed(() =>
+    Math.max(1, Math.ceil(this.stimuli().length / this.stimuliPageSize)),
+  );
+  readonly currentStimuliPage = computed(() =>
+    Math.min(Math.max(1, this.stimuliPage()), this.totalStimuliPages()),
+  );
+  readonly paginatedStimuli = computed(() => {
+    const start = (this.currentStimuliPage() - 1) * this.stimuliPageSize;
+    return this.stimuli().slice(start, start + this.stimuliPageSize);
+  });
+  readonly visibleStimuliPages = computed<Array<number | 'ellipsis'>>(() => {
+    const total = this.totalStimuliPages();
+    const current = this.currentStimuliPage();
+    if (total <= 5) {
+      return Array.from({ length: total }, (_, idx) => idx + 1);
+    }
+    const pages: Array<number | 'ellipsis'> = [1];
+    const start = Math.max(2, current - 1);
+    const end = Math.min(total - 1, current + 1);
+    if (start > 2) {
+      pages.push('ellipsis');
+    }
+    for (let page = start; page <= end; page += 1) {
+      pages.push(page);
+    }
+    if (end < total - 1) {
+      pages.push('ellipsis');
+    }
+    pages.push(total);
+    return pages;
   });
   readonly participantsLoading = signal(true);
   readonly stimuliLoading = signal(true);
@@ -528,6 +561,18 @@ export class DatasetCollectionComponent implements OnInit {
   }
   nextSessionsPage(): void {
     this.sessionsPage.update((p) => Math.min(this.totalSessionsPages(), p + 1));
+  }
+  prevStimuliPage(): void {
+    this.stimuliPage.set(Math.max(1, this.currentStimuliPage() - 1));
+  }
+  nextStimuliPage(): void {
+    this.stimuliPage.set(
+      Math.min(this.totalStimuliPages(), this.currentStimuliPage() + 1),
+    );
+  }
+  goToStimuliPage(page: number): void {
+    const clamped = Math.min(Math.max(1, page), this.totalStimuliPages());
+    this.stimuliPage.set(clamped);
   }
 
   sessionReviewStatus(sess: CollectionSession): {
@@ -791,6 +836,7 @@ export class DatasetCollectionComponent implements OnInit {
         .subscribe({
           next: (item) => {
             this.stimuli.update((items) => [item, ...items]);
+            this.stimuliPage.set(1);
             this.stimulusSubmitting.set(false);
             this.resetStimulusForm();
             this.loadAvailableMedia();
@@ -807,6 +853,7 @@ export class DatasetCollectionComponent implements OnInit {
       this.api.createStimulus({ ...this.stimulus }).subscribe({
         next: (item) => {
           this.stimuli.update((items) => [item, ...items]);
+          this.stimuliPage.set(1);
           this.stimulusSubmitting.set(false);
           this.resetStimulusForm();
           this.inspectSuccess.set(
@@ -1143,6 +1190,9 @@ export class DatasetCollectionComponent implements OnInit {
     this.api.listStimuli().subscribe({
       next: (value) => {
         this.stimuli.set(value.items);
+        this.stimuliPage.set(
+          Math.min(Math.max(1, this.stimuliPage()), this.totalStimuliPages()),
+        );
         this.stimuliLoading.set(false);
       },
       error: (err) => {
