@@ -1103,6 +1103,7 @@ small { color: #94A3B8; }
 
 .stimuli-list-header h2 {
   margin: 0;
+  font-size: clamp(1.12rem, 2.5vw, 1.45rem);
 }
 
 .stimuli-total-badge {
@@ -1133,7 +1134,7 @@ small { color: #94A3B8; }
 }
 
 .stimulus-info-col {
-  flex: 1 1 220px;
+  flex: 1 1 auto;
 }
 
 .participant-code-row,
@@ -1524,79 +1525,6 @@ small { color: #94A3B8; }
   white-space: nowrap;
 }
 
-@media (max-width: 1120px) {
-  .split .stimulus-row {
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .split .stimulus-actions-col {
-    width: 100%;
-    justify-content: space-between;
-  }
-}
-
-@media (max-width: 960px) {
-  .split .stimulus-row {
-    flex-wrap: nowrap;
-  }
-
-  .split .stimulus-actions-col {
-    width: auto;
-    justify-content: flex-end;
-  }
-}
-
-@media (max-width: 640px) {
-  .stimuli-list-header {
-    gap: 8px;
-  }
-
-  .split .stimulus-row {
-    flex-wrap: wrap;
-  }
-
-  .split .stimulus-actions-col {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .btn-approval-action {
-    min-height: 38px;
-  }
-}
-
-@media (max-width: 520px) {
-  .stimuli-page-numbers {
-    display: none;
-  }
-
-  .stimuli-page-compact {
-    display: inline-flex;
-  }
-}
-
-@media (max-width: 380px) {
-  .stimuli-pagination-bar {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .stimuli-pagination-bar .stimuli-page-center {
-    order: -1;
-    width: 100%;
-    justify-content: center;
-  }
-
-  .stimuli-pagination-bar .table-page-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 1 1 0;
-    min-height: 40px;
-  }
-}
-
 .btn-approval-action {
   display: inline-flex;
   align-items: center;
@@ -1652,6 +1580,104 @@ small { color: #94A3B8; }
   background: #7c3aed;
   color: #ffffff;
   transform: translateY(-1px);
+}
+
+@media (max-width: 1120px) {
+  .split .stimulus-row {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .split .stimulus-actions-col {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 960px) {
+  .split .stimulus-row {
+    flex-wrap: nowrap;
+  }
+
+  .split .stimulus-actions-col {
+    width: auto;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 640px) {
+  .stimuli-list-header {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .split .stimulus-row {
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .stimulus-info-col {
+    flex: 0 0 auto;
+    width: 100%;
+    gap: 6px;
+  }
+
+  .stimulus-title-row {
+    justify-content: space-between;
+  }
+
+  .split .stimulus-actions-col {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid rgba(51, 65, 85, 0.45);
+  }
+
+  .btn-approval-action {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .stimuli-page-numbers {
+    display: none;
+  }
+
+  .stimuli-page-compact {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 480px) {
+  .stimulus-title-row .badge,
+  .stimulus-actions-col .badge {
+    font-size: 0.72rem;
+    padding: 4px 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .stimuli-pagination-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .stimuli-pagination-bar .stimuli-page-center {
+    order: -1;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .stimuli-pagination-bar .table-page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 0;
+    min-height: 40px;
+  }
 }
 
 @keyframes fadeIn {
