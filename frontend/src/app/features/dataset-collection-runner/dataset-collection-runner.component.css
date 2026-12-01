@@ -33,6 +33,13 @@ h1 {
   margin: 0;
   font-size: clamp(2rem, 5vw, 3.25rem);
 }
+
+.runner-header h1 {
+  font-family: var(--font-base);
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
 h2 {
   margin: 0 0 12px;
 }
@@ -1177,6 +1184,12 @@ button:disabled {
   color: #e0f2fe;
 }
 
+.runner-inline-icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex: 0 0 auto;
+}
+
 .review-actions-cell {
   display: inline-flex;
   align-items: center;
@@ -1340,6 +1353,12 @@ button:disabled {
   font-size: 0.82rem;
 }
 
+.waveform-meta-strip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .waveform-channels-grid {
   display: grid;
   gap: 10px;
@@ -1479,6 +1498,9 @@ button:disabled {
 .band-beta  { background: #a855f7; }
 
 .band-power-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   padding: 8px 12px;
   border-radius: 8px;
   background: rgba(245, 158, 11, 0.1);

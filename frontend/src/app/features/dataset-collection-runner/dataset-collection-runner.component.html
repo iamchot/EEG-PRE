@@ -1027,7 +1027,21 @@
                             class="btn-csv-preview"
                             (click)="openWaveformPreview(trial)"
                           >
-                            📈
+                            <svg
+                              class="runner-inline-icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path
+                                d="M4 19V5m0 14h16M7 15l4-4 3 3 5-6"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                              />
+                            </svg>
                             {{
                               trial.eeg_file_path
                                 .split("\\")
@@ -1288,10 +1302,31 @@
         } @else {
           @if (waveformData(); as wf) {
             <div class="waveform-meta-strip">
-              <span>📄 {{ wf.file_name }}</span>
-              <span>⏱️ {{ wf.duration_seconds }}s</span>
-              <span>⚡ {{ wf.sample_rate_hz }} Hz</span>
-              <span>📊 {{ wf.total_samples | number }} samples</span>
+              <span>
+                <svg class="runner-inline-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                  <path d="M7 3h7l4 4v14H7V3Zm7 0v5h4" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                </svg>
+                {{ wf.file_name }}
+              </span>
+              <span>
+                <svg class="runner-inline-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                  <circle cx="12" cy="13" r="8" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M9 2h6M12 13l3-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                {{ wf.duration_seconds }}s
+              </span>
+              <span>
+                <svg class="runner-inline-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                  <path d="m13 2-7 12h6l-1 8 7-12h-6l1-8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                </svg>
+                {{ wf.sample_rate_hz }} Hz
+              </span>
+              <span>
+                <svg class="runner-inline-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                  <path d="M5 20V10m7 10V4m7 16v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                {{ wf.total_samples | number }} samples
+              </span>
             </div>
 
             @if (wf.band_powers; as bp) {
@@ -1349,12 +1384,16 @@
               </div>
             } @else if (wf.sample_rate_hz > 0 && wf.sample_rate_hz < 25) {
               <div class="band-power-note">
+                <svg class="runner-inline-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M12 11v6m0-10h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
                 {{
                   lang.currentLang() === "th"
-                    ? "ℹ️ ไฟล์นี้บันทึกที่ " +
+                    ? "ไฟล์นี้บันทึกที่ " +
                       wf.sample_rate_hz +
                       " Hz (ชุดก่อนอัปเกรด) จึงไม่สามารถคำนวณย่าน Alpha/Beta เต็มรูปแบบได้"
-                    : "ℹ️ Recorded at " +
+                    : "Recorded at " +
                       wf.sample_rate_hz +
                       " Hz (legacy), full Alpha/Beta spectrum unavailable"
                 }}
